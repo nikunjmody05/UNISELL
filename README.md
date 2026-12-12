@@ -20,9 +20,11 @@ https://nikunjmody05.github.io/UNISELL/
 * Compare up to 3 listings side by side
 * Similar listings, Recently viewed and Recommended for you (rule-based, from your activity)
 
-**Selling**
-* 5-step Sell flow that publishes into Explore
-* Edit and unlist your own listings
+**Accounts and selling**
+* Sign up and log in with a university email (`@somaiya.edu`), enforced by a server-side database rule, with email confirmation and a Verified student badge
+* Student profiles with name and course
+* 6-step Sell flow with up to 3 photos per listing, saved to a real database for everyone to see (verified students only)
+* Edit and unlist your own listings, enforced by row-level security
 * Seller profiles and a Your Listings page
 
 **Buying**
@@ -52,7 +54,8 @@ https://nikunjmody05.github.io/UNISELL/
 * HTML5
 * CSS3
 * JavaScript (ES6)
-* Local Storage behind a small data layer (`data.js`)
+* Supabase (Postgres, Auth, Storage, row-level security)
+* Local Storage for cart, wishlist, orders and bookings, behind a small data layer (`data.js`)
 * Google Analytics 4
 * Microsoft Clarity
 * Smartlook
@@ -84,7 +87,9 @@ UNISELL/
 ├── 404.html
 ├── style.css
 ├── app.js              Catalog, search, cart, checkout and events
-├── data.js             Data layer for local storage
+├── data.js             Data layer for cart, wishlist, orders and bookings
+├── auth.js             Supabase sign-up, login and profiles
+├── supabase/           SQL for the database, security rules and storage
 ├── auth.js             Supabase accounts
 ├── analytics.js        Tracking scripts
 ├── og.png              Link preview image
@@ -119,23 +124,26 @@ The project tracks user interactions using Google Analytics 4.
 
 ## 🔒 What Is Real and What Is Simulated
 
-UNISELL 2.0 is a front-end application. It is honest about its limits:
+**Real**
+* Accounts, email confirmation, profiles, listings and listing photos live in Supabase
+* Only `@somaiya.edu` emails can sign up, enforced in the database, not just the page
+* Only verified students can sell, and sellers can edit or unlist only their own listings
+* Text that users type is escaped before it is shown, and photo links are checked
 
-* Listings, sellers and campuses in the catalog are **sample data**
-* Your own listings, cart, wishlist, orders, bookings and theme are saved in **Local Storage** on your device only
+**Sample or simulated**
+* The 60 starter listings and their sellers are **sample data**
+* Cart, wishlist, orders, rental bookings and theme are saved in **Local Storage** on your device only
 * Payments are **simulated**. No money is processed, so do not enter real card details
 * Order status advances automatically over a few minutes to demonstrate the flow
 * Exchange and donation requests show a confirmation but are not delivered to anyone yet
-* Accounts are live through Supabase: sign up with a university email, confirm it, and edit your profile. Listings, cart, orders and bookings are still saved on your device, and moving them to the database is next
-* There are no reviews or chat yet
 
 ---
 
-## 🗺 Roadmap (Stage 2)
+## 🗺 Roadmap
 
-* Real database and image storage
 * Buyer and seller chat with notifications
 * Real payments with a server-side integration
+* Orders, wishlist and cart saved to the account
 * Reviews tied to completed transactions, reports and admin moderation
 * AI-powered search and recommendations
 

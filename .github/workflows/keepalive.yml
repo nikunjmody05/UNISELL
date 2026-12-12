@@ -1,0 +1,13 @@
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS "https://ugtktztmdmdmphfdwbur.supabase.co/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVndGt0enRtZG1kbXBoZmR3YnVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMTY5NjIsImV4cCI6MjEwNjU5Mjk2Mn0.UjNnFOXbT97bDg3Sn_EdoJSQF5_Gw1dx89up7oJA4NM"

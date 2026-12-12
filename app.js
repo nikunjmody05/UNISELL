@@ -218,7 +218,16 @@ const stage=o=>{const m=(Date.now()-o.date)/6e4,hd=o.fu&&o.fu.mode=='Home delive
 function ord(){ord.sig=O.map(o=>stage(o).i).join();$('#view').innerHTML=`<h1>Your orders</h1><p class="sub">Demo orders are stored on this device only. Status advances every few minutes so you can see the flow.</p>`+(O.length?O.map(o=>{const{s,i}=stage(o);return `<div class="ord"><div class="row"><b>${o.id}</b><span class="badge">${s[i]}</span></div><p class="sub">${new Date(o.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}, paid by ${o.method.toUpperCase()}${o.fu?`, ${o.fu.mode}: ${o.fu.detail}`:''}</p><ol class="trk" aria-label="Order progress">${s.map((x,k)=>`<li class="${k<=i?'on':''}"${k==i?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${o.items.map(t=>`<p class="row"><span>${t.name} × ${t.qty}</span><span>${inr(t.price*t.qty)}</span></p>`).join('')}<p class="row" style="margin-top:6px"><b>Total</b><b>${inr(o.total)}</b></p></div>`}).join(''):`<p class="empty">No orders yet. <a href="products.html">Explore listings</a> and check out to see your order here.</p>`)}
 setInterval(()=>{if(page=='orders'&&O.map(o=>stage(o).i).join()!=ord.sig)ord()},15000);
 
+/* listings: loaded from Supabase; the embedded copy above is the offline fallback */
+const NEED=['home','shop','product','seller','wishlist','compare','cart','sell'];
+async function loadListings(){if(typeof sb=='undefined'||!sb)return false;
+ try{const{data,error}=await Promise.race([sb.from('listings').select('*').order('id'),new Promise((_,x)=>setTimeout(()=>x(new Error('timeout')),5000))]);
+  if(error||!data||!data.length)return false;const seen=new Set();
+  data.forEach(r=>{seen.add(r.id);P[r.id]={id:r.id,name:r.name,cat:r.category,price:+r.price,cond:r.cond,type:r.type,g:r.glyph,wants:r.wants||'',seller:r.seller_name,campus:r.campus,h:r.hue,desc:r.description,rm:r.removed}});
+  for(let k=0;k<BASE;k++)if(!seen.has(k)&&P[k])P[k].rm=1;return true}catch(e){return false}}
+
 /* init */
+function boot(){
 document.querySelectorAll('[data-art]').forEach(e=>{e.classList.add('art');e.style.setProperty('--h',e.dataset.h);e.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${G[e.dataset.art]}</svg>`;e.querySelectorAll('svg *').forEach(s=>s.setAttribute('pathLength',1))});
 const feat=$('#featured');if(feat)feat.innerHTML=V().filter(p=>p.id%15==1).slice(0,4).map(card).join('');
 if(page=='shop'){const u=new URLSearchParams(location.search),h=location.hash.slice(1);S.q=(u.get('q')||'').toLowerCase();if(CATS[h])S.cat=h;document.querySelector('.search').value=u.get('q')||'';bars();shop()}
@@ -237,3 +246,6 @@ if(RM)bar.style.display='none';else{const hero=$('.hero-top');
   if(hero){const k=Math.min(1,y/(vh*.6));hero.style.opacity=1-k;hero.style.transform=`translateY(${y*.18}px) scale(${1-k*.06})`}};
  let q;addEventListener('scroll',()=>{cancelAnimationFrame(q);q=requestAnimationFrame(on)},{passive:true});on()}
 save();
+}
+save();
+(NEED.includes(page)?loadListings():Promise.resolve()).then(boot,boot);

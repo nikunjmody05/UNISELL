@@ -130,3 +130,5 @@ details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointe
 footer nav{flex-wrap:wrap;row-gap:8px}
 
 .authbox{max-width:440px;margin:0 auto}.authbox h1{margin-bottom:8px}
+
+.pw{position:relative}.pw .f{padding-right:76px}.pw-t{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--bt);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px}

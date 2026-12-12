@@ -1,4 +1,4 @@
-# UNISELL 🎓
+# UNISELL 2.0 🎓
 
 A student marketplace where university communities can buy, sell, rent, exchange and donate products. Built using HTML, CSS, and JavaScript featuring a 60-listing catalog, smart search, a step-by-step sell flow, rental booking with double-booking prevention, pickup or delivery checkout, order tracking, compare, recommendations, dark mode support, and analytics integration.
 
@@ -31,6 +31,10 @@ https://nikunjmody05.github.io/UNISELL/
 * Checkout with campus pickup (free) or home delivery, plus UPI and card payment simulation
 * Order confirmation with Transaction ID
 * Orders page with a status tracker (Confirmed, Preparing, Ready or Out for delivery, Completed)
+
+**Accounts**
+* Sign up and sign in with a @somaiya.edu email, email confirmation, and an editable profile
+* Database security rules (Row Level Security) so users can only edit their own profile
 
 **Experience**
 * Dark / Light theme with no flash on load
@@ -73,15 +77,19 @@ UNISELL/
 ├── how-it-works.html   How it works
 ├── safety.html         Trust and safety
 ├── help.html           Help and FAQ
+├── login.html          Sign in and sign up
+├── account.html        Profile
 ├── about.html
 ├── contact.html
 ├── 404.html
 ├── style.css
 ├── app.js              Catalog, search, cart, checkout and events
-├── data.js             Data layer (the only file that touches storage)
+├── data.js             Data layer for local storage
+├── auth.js             Supabase accounts
 ├── analytics.js        Tracking scripts
 ├── og.png              Link preview image
 ├── sitemap.xml
+├── supabase/schema.sql Database tables and security rules
 ├── README.md
 └── screenshots/
 ```
@@ -118,13 +126,13 @@ UNISELL 2.0 is a front-end application. It is honest about its limits:
 * Payments are **simulated**. No money is processed, so do not enter real card details
 * Order status advances automatically over a few minutes to demonstrate the flow
 * Exchange and donation requests show a confirmation but are not delivered to anyone yet
-* There are no accounts, reviews, chat or university verification yet
+* Accounts are live through Supabase: sign up with a university email, confirm it, and edit your profile. Listings, cart, orders and bookings are still saved on your device, and moving them to the database is next
+* There are no reviews or chat yet
 
 ---
 
 ## 🗺 Roadmap (Stage 2)
 
-* Accounts and university email verification
 * Real database and image storage
 * Buyer and seller chat with notifications
 * Real payments with a server-side integration
@@ -165,6 +173,10 @@ in your browser.
 
 ![Explore](screenshots/shop.png)
 
+### Rental Listing with Date Picker
+
+![Rental listing](screenshots/rental.png)
+
 ### Sell Flow
 
 ![Sell flow](screenshots/sell.png)
@@ -176,6 +188,10 @@ in your browser.
 ### Orders Tracker
 
 ![Orders](screenshots/orders.png)
+
+### Mobile Menu
+
+![Mobile menu](screenshots/mobile.png)
 
 ---
 

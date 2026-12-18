@@ -71,7 +71,7 @@ let W=new Set(DB.wish.get());
 const BASE=P.length,LS=[],O=DB.orders.get(),BK=DB.bookings.get(),V=()=>P.filter(p=>!p.rm);
 LS.forEach(l=>P.push({...l,id:P.length}));
 const sub=()=>cart.reduce((s,i)=>s+i.price*i.qty,0),items=()=>cart.map(i=>({item_name:i.name,price:i.price,quantity:i.qty}));
-function save(){DB.cart.set(cart);const n=cart.reduce((s,i)=>s+i.qty,0),c=$('#count');if(c){c.textContent=n;$('#cartlink').setAttribute('aria-label','Cart, '+n+' items')}}
+function save(){DB.cart.set(cart);sync();const n=cart.reduce((s,i)=>s+i.qty,0),c=$('#count');if(c){c.textContent=n;$('#cartlink').setAttribute('aria-label','Cart, '+n+' items')}}
 
 /* shell: nav + footer */
 const L=[['shop','Explore','products.html'],['sell','Sell','sell.html'],['wishlist','Saved','wishlist.html'],['orders','Orders','orders.html'],['login','Log in','login.html']];
@@ -94,7 +94,7 @@ const card=p=>`<article class="card"><div class="ph"><a href="product.html?id=${
 function addToCart(id,btn){const p=P[id],f=cart.find(i=>i.name==p.name);f?f.qty++:cart.push({id,name:p.name,price:p.price,qty:1});save();
  gtag('event','add_to_cart',{currency:'INR',value:p.price,items:[{item_name:p.name,item_category:CATS[p.cat],price:p.price,quantity:1}]});
  btn.textContent='Added ✓';setTimeout(()=>btn.textContent='Add to cart',1200);toast(p.name+' added to your cart')}
-function wish(id,b){const on=!W.has(id);on?W.add(id):W.delete(id);DB.wish.set([...W]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on)gtag('event','add_to_wishlist',{currency:'INR',value:P[id].price,items:[{item_name:P[id].name}]});if(S.saved)shop();if(page=='wishlist')wl()}
+function wish(id,b){const on=!W.has(id);on?W.add(id):W.delete(id);DB.wish.set([...W]);sync();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on)gtag('event','add_to_wishlist',{currency:'INR',value:P[id].price,items:[{item_name:P[id].name}]});if(S.saved)shop();if(page=='wishlist')wl()}
 
 /* explore + smart search */
 const S={cat:'all',type:'all',campus:'all',cond:'all',max:0,sort:'f',q:'',saved:false};
@@ -145,7 +145,7 @@ function cartView(){const v=$('#view');
 function qty(i,d){cart[i].qty=Math.max(1,cart[i].qty+d);save();cartView()}
 function del(i){cart.splice(i,1);save();cartView()}
 let method='upi';
-function checkout(){dm='pickup';const t=sub()+ship();
+function checkout(){if(!UID){$('#view').innerHTML='<h1>Log in to check out</h1><p class="empty">Your cart is saved. Log in or sign up with your student email to place your order.</p><a class="btn" href="login.html">Log in or sign up</a>';foc();return}dm='pickup';const t=sub()+ship();
  $('#view').innerHTML=`<h1>Checkout</h1><div class="split"><div><h3>Get your order</h3><div class="seg" style="margin:12px 0 4px"><button class="chip on" id="d-pickup" aria-pressed="true" onclick="setDm('pickup')">Campus pickup (free)</button><button class="chip" id="d-delivery" aria-pressed="false" onclick="setDm('delivery')">Home delivery</button></div><div id="pickBox"><label for="pickSel">Pickup point</label><select class="f" id="pickSel" style="margin:0">${CAMP.map(c=>`<option>${c}</option>`).join('')}</select></div><div id="delBox" hidden><label for="addr">Delivery address</label><textarea class="f" id="addr" rows="3" placeholder="House, street, area, city, PIN"></textarea></div><h3 style="margin-top:28px">Payment method</h3><div class="seg" style="margin-top:12px"><button class="chip on" id="m-upi" onclick="pm('upi')">UPI</button><button class="chip" id="m-card" onclick="pm('card')">Debit / credit card</button></div>
  <div id="upiBox"><label for="upiInput">UPI ID or mobile number</label><input class="f" id="upiInput" placeholder="name@bank or 9XXXXXXXXX" autocomplete="off"></div>
  <div id="cardBox" hidden><label for="cardNumber">Card number</label><input class="f" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'').replace(/(.{4})/g,'$1 ').trim()"><div class="two"><div><label for="cardExpiry">Expiry</label><input class="f" id="cardExpiry" placeholder="MM/YY" maxlength="5" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'').replace(/^(\\d{2})(\\d)/,'$1/$2')"></div><div><label for="cardCVV">CVV</label><input class="f" id="cardCVV" type="password" maxlength="3" inputmode="numeric" placeholder="•••"></div></div><label for="cardName">Name on card</label><input class="f" id="cardName" autocomplete="cc-name"></div>
@@ -163,11 +163,14 @@ function payNow(){const e=$('#payError');e.textContent='';
   if($('#cardName').value.trim().length<3)return e.textContent='Enter the name on the card.'}
  $('#payLoader').style.display='block';$('#payBtn').disabled=true;
  gtag('event','add_payment_info',{currency:'INR',value:sub(),payment_type:method,items:items()});
- setTimeout(()=>{const id='TXN_'+Date.now(),t=sub()+ship();
-  gtag('event','purchase',{transaction_id:id,currency:'INR',value:t,shipping:ship(),items:items()});
-  O.unshift({id,date:Date.now(),items:cart.map(i=>({name:i.name,qty:i.qty,price:i.price})),total:t,method,fu,status:'Confirmed'});cart.filter(i=>i.rent).forEach(i=>BK.push({id:i.id,from:i.rent.from,to:i.rent.to}));DB.bookings.set(BK);DB.orders.set(O);
+ setTimeout(async()=>{const its=items(),lines=cart.map(i=>i.rent?{id:i.id,qty:1,from:i.rent.from,to:i.rent.to}:{id:i.id,qty:i.qty});
+  const r=await sb.rpc('place_order',{p_items:lines,p_mode:fu.mode,p_detail:fu.detail,p_method:method});
+  if(r.error){console.error(r.error);$('#payLoader').style.display='none';$('#payBtn').disabled=false;$('#payError').textContent=orderErr(r.error);return}
+  const id=r.data.id,t=+r.data.total;
+  gtag('event','purchase',{transaction_id:id,currency:'INR',value:t,shipping:+r.data.shipping,items:its});
+  cart.filter(i=>i.rent).forEach(i=>BK.push({id:i.id,from:i.rent.from,to:i.rent.to}));
   cart=[];save();
-  $('#view').innerHTML=`<div class="done"><span class="tick">✓</span><h1>Order confirmed</h1><p class="mute">Order ${id} for ${inr(t)} is on its way. A receipt would be sent to your email.</p><a class="btn" href="products.html">Continue shopping</a></div>`;foc()},2500)}
+  $('#view').innerHTML=`<div class="done"><span class="tick">✓</span><h1>Order confirmed</h1><p class="mute">Order ${id} for ${inr(t)} is confirmed and saved to your account.</p><div class="act" style="justify-content:center"><a class="btn" href="orders.html">View your orders</a><a class="btn ghost" href="products.html">Continue shopping</a></div></div>`;foc()},1200)}
 
 /* contact */
 function sendMsg(f){const ok=[...f.elements].filter(x=>x.required).every(x=>x.value.trim());
@@ -237,7 +240,7 @@ function cmp(id,b){let l=DB.compare.get();if(l.includes(id))l=l.filter(x=>x!=id)
 function cbar(){const l=DB.compare.get(),e=$('#cbar');e.hidden=!l.length;e.innerHTML=`<a href="compare.html">Compare ${l.length} listing${l.length>1?'s':''}</a><button class="link" onclick="DB.compare.set([]);cbar();document.querySelectorAll('.cmp').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed',false)})">Clear</button>`}
 function cmpPg(){const l=DB.compare.get().map(i=>P[i]).filter(p=>p&&!p.rm);$('#view').innerHTML=`<div class="row"><h1>Compare</h1><span class="sub">${l.length} of 3</span></div>`+(l.length?`<div style="overflow-x:auto;margin-top:32px"><table class="cmp-t"><tr><th></th>${l.map(p=>`<td>${pic(p)}<h3><a href="product.html?id=${p.id}">${p.name}</a></h3><button class="link" onclick="cmp(${p.id});cmpPg()">Remove</button></td>`).join('')}</tr>${[['Type',p=>TY[p.type]],['Price',pr],['Condition',p=>COND[p.cond]],['Category',p=>CATS[p.cat]],['Campus',p=>p.campus],['Seller',p=>p.seller]].map(([k,f])=>`<tr><th scope="row">${k}</th>${l.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p class="empty">Nothing to compare yet. Use the ⇄ button on any listing to add up to 3. <a href="products.html">Explore listings</a>.</p>`)}
 const stage=o=>{const m=(Date.now()-o.date)/6e4,hd=o.fu&&o.fu.mode=='Home delivery';return{s:['Confirmed','Preparing',hd?'Out for delivery':'Ready for pickup','Completed'],i:m<1?0:m<3?1:m<6?2:3}};
-function ord(){ord.sig=O.map(o=>stage(o).i).join();$('#view').innerHTML=`<h1>Your orders</h1><p class="sub">Demo orders are stored on this device only. Status advances every few minutes so you can see the flow.</p>`+(O.length?O.map(o=>{const{s,i}=stage(o);return `<div class="ord"><div class="row"><b>${o.id}</b><span class="badge">${s[i]}</span></div><p class="sub">${new Date(o.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}, paid by ${o.method.toUpperCase()}${o.fu?`, ${o.fu.mode}: ${o.fu.detail}`:''}</p><ol class="trk" aria-label="Order progress">${s.map((x,k)=>`<li class="${k<=i?'on':''}"${k==i?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${o.items.map(t=>`<p class="row"><span>${t.name} × ${t.qty}</span><span>${inr(t.price*t.qty)}</span></p>`).join('')}<p class="row" style="margin-top:6px"><b>Total</b><b>${inr(o.total)}</b></p></div>`}).join(''):`<p class="empty">No orders yet. <a href="products.html">Explore listings</a> and check out to see your order here.</p>`)}
+function ord(){ord.sig=O.map(o=>stage(o).i).join();if(!UID){$('#view').innerHTML='<h1>Your orders</h1><p class="empty"><a href="login.html">Log in</a> to see your orders.</p>';return}$('#view').innerHTML=`<h1>Your orders</h1><p class="sub">Your orders are saved to your account. The status advances every few minutes to demonstrate the flow.</p>`+(O.length?O.map(o=>{const{s,i}=stage(o);return `<div class="ord"><div class="row"><b>${o.id}</b><span class="badge">${s[i]}</span></div><p class="sub">${new Date(o.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}, paid by ${o.method.toUpperCase()}${o.fu?`, ${o.fu.mode}: ${o.fu.detail}`:''}</p><ol class="trk" aria-label="Order progress">${s.map((x,k)=>`<li class="${k<=i?'on':''}"${k==i?' aria-current="step"':''}>${x}</li>`).join('')}</ol>${o.items.map(t=>`<p class="row"><span>${t.name} × ${t.qty}</span><span>${inr(t.price*t.qty)}</span></p>`).join('')}<p class="row" style="margin-top:6px"><b>Total</b><b>${inr(o.total)}</b></p></div>`}).join(''):`<p class="empty">No orders yet. <a href="products.html">Explore listings</a> and check out to see your order here.</p>`)}
 setInterval(()=>{if(page=='orders'&&O.map(o=>stage(o).i).join()!=ord.sig)ord()},15000);
 
 /* listings: loaded from Supabase; the embedded copy above is the offline fallback */
@@ -247,12 +250,28 @@ const SBP=SB_URL+'/storage/v1/object/public/listing-photos/',esc=s=>String(s==nu
 /* every text field from the database is escaped here, so nothing a user types can run as code */
 const mapRow=r=>({id:r.id,name:esc(r.name),cat:r.category,price:+r.price,cond:r.cond,type:r.type,g:G[r.glyph]?r.glyph:'bag',wants:esc(r.wants),seller:esc(r.seller_name),campus:esc(r.campus),h:+r.hue||210,desc:esc(r.description),rm:r.removed,sid:r.seller_id,mine:!!UID&&r.seller_id===UID,photos:(r.photos||[]).filter(u=>typeof u=='string'&&u.startsWith(SBP)&&!/["'<>\s]/.test(u))});
 const pic=p=>p.photos&&p.photos[0]?`<div class="art has-img"><img src="${p.photos[0]}" alt="${p.name}" loading="lazy"></div>`:art(p.g,p.h);
-const NEED=['home','shop','product','seller','wishlist','compare','cart','sell'];
+const NEED=['home','shop','product','seller','wishlist','compare','cart','sell','orders'];
 async function loadListings(){if(typeof sb=='undefined'||!sb)return false;
  try{const au=await AUTH.user();UID=au?au.id:null;const{data,error}=await Promise.race([sb.from('listings').select('*').order('id'),new Promise((_,x)=>setTimeout(()=>x(new Error('timeout')),5000))]);
   if(error||!data||!data.length)return false;const seen=new Set();
   data.forEach(r=>{seen.add(r.id);P[r.id]=mapRow(r)});
   for(let k=0;k<BASE;k++)if(!seen.has(k)&&P[k])P[k].rm=1;return true}catch(e){return false}}
+
+/* account: cart and wishlist sync, shared rental bookings, orders */
+const orderErr=e=>{const m=e.message||'';return /verify_required/.test(m)?'Please confirm your email before checking out.':/own_listing/.test(m)?'You can’t buy your own listing. Remove it from your cart.':/listing_unavailable/.test(m)?'One of the items is no longer available. Remove it and try again.':(/exclusion|conflicting/.test(m)||e.code=='23P01')?'Those rental dates were just booked by someone else. Choose other dates.':/bad_dates/.test(m)?'A rental date is invalid or in the past. Remove it and choose again.':/login_required/.test(m)?'Please log in to check out.':'Payment could not be completed. '+m.slice(0,80)};
+function sync(){if(!UID||typeof sb=='undefined'||!sb)return;const sig=JSON.stringify([cart,[...W]]);if(sig===sync.sig)return;clearTimeout(sync.t);
+ sync.t=setTimeout(async()=>{const r=await sb.from('user_data').upsert({user_id:UID,cart,wishlist:[...W],updated_at:new Date().toISOString()});if(r.error)console.warn(r.error);else sync.sig=sig},700)}
+async function loadAccount(){if(typeof sb=='undefined'||!sb)return;
+ try{if(page=='product'||page=='cart'){const b=await sb.from('bookings').select('listing_id,start_date,end_date').gte('end_date',iso(new Date()));if(!b.error&&b.data){BK.length=0;b.data.forEach(r=>BK.push({id:r.listing_id,from:r.start_date,to:r.end_date}))}}
+  const au=await AUTH.user();if(!au)return;UID=au.id;
+  const ud=await sb.from('user_data').select('cart,wishlist').eq('user_id',UID).maybeSingle();
+  if(!ud.error){const sc=Array.isArray(ud.data&&ud.data.cart)?ud.data.cart:[],sw=Array.isArray(ud.data&&ud.data.wishlist)?ud.data.wishlist:[],m=new Map();
+   [...sc,...cart].forEach(i=>{if(!i||!P[i.id]||P[i.id].rm)return;const k=i.id+'|'+(i.rent?i.rent.from+i.rent.to:''),o=m.get(k),q=Math.max(1,i.qty||1);
+    m.set(k,{id:i.id,name:P[i.id].name,price:i.rent?P[i.id].price*nd(i.rent.from,i.rent.to):P[i.id].price,qty:i.rent?1:Math.max(q,o?o.qty:0),rent:i.rent})});
+   cart=[...m.values()];W=new Set([...sw,...W].filter(i=>P[i]&&!P[i].rm));DB.cart.set(cart);DB.wish.set([...W]);sync.sig=JSON.stringify([sc,sw]);sync()}
+  if(page=='orders'){const o=await sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});
+   if(!o.error&&o.data){O.length=0;o.data.forEach(r=>O.push({id:r.id,date:Date.parse(r.created_at),total:+r.total,method:r.method,status:r.status,fu:{mode:r.fulfilment_mode,detail:r.fulfilment_detail},items:r.order_items.map(i=>({name:i.rent_from?`${esc(i.name)} (rental ${fd(i.rent_from)} to ${fd(i.rent_to)})`:esc(i.name),qty:i.qty,price:+i.price}))}))}}
+ }catch(e){console.warn(e)}}
 
 /* init */
 function boot(){
@@ -276,4 +295,5 @@ if(RM)bar.style.display='none';else{const hero=$('.hero-top');
 save();
 }
 save();
-(NEED.includes(page)?loadListings():Promise.resolve()).then(boot,boot);
+(NEED.includes(page)?loadListings().then(loadAccount):Promise.resolve()).then(boot,boot);
+if(!NEED.includes(page))loadAccount().then(save);

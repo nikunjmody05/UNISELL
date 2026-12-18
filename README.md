@@ -125,6 +125,10 @@ The project tracks user interactions using Google Analytics 4.
 ## 🔒 What Is Real and What Is Simulated
 
 **Real**
+* Cart and wishlist sync to your account, so they follow you across devices
+* Orders are saved to your account, and prices are calculated on the server, not in the browser
+* Rental bookings are shared across all students, and the database refuses overlapping dates
+* Checkout requires a verified account
 * Accounts, email confirmation, profiles, listings and listing photos live in Supabase
 * Only `@somaiya.edu` emails can sign up, enforced in the database, not just the page
 * Only verified students can sell, and sellers can edit or unlist only their own listings
@@ -132,7 +136,7 @@ The project tracks user interactions using Google Analytics 4.
 
 **Sample or simulated**
 * The 60 starter listings and their sellers are **sample data**
-* Cart, wishlist, orders, rental bookings and theme are saved in **Local Storage** on your device only
+* Your theme, recently viewed items and compare list are saved in **Local Storage** on your device only
 * Payments are **simulated**. No money is processed, so do not enter real card details
 * Order status advances automatically over a few minutes to demonstrate the flow
 * Exchange and donation requests show a confirmation but are not delivered to anyone yet
@@ -143,7 +147,6 @@ The project tracks user interactions using Google Analytics 4.
 
 * Buyer and seller chat with notifications
 * Real payments with a server-side integration
-* Orders, wishlist and cart saved to the account
 * Reviews tied to completed transactions, reports and admin moderation
 * AI-powered search and recommendations
 

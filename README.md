@@ -26,6 +26,8 @@ https://nikunjmody05.github.io/UNISELL/
 * 6-step Sell flow with up to 3 photos per listing, saved to a real database for everyone to see (verified students only)
 * Edit and unlist your own listings, enforced by row-level security
 * Seller profiles and a Your Listings page
+* Private chat between buyers and sellers, tied to the listing, with live updates and an unread badge
+* Exchange and donation requests are delivered to the seller as messages
 
 **Buying**
 * Wishlist page and shopping cart with quantity controls
@@ -76,6 +78,7 @@ UNISELL/
 ├── seller.html         Seller profile / Your listings
 ├── wishlist.html       Saved items
 ├── cart.html           Cart and checkout
+├── messages.html       Chat inbox and conversations
 ├── orders.html         Orders and tracker
 ├── how-it-works.html   How it works
 ├── safety.html         Trust and safety
@@ -125,6 +128,7 @@ The project tracks user interactions using Google Analytics 4.
 ## 🔒 What Is Real and What Is Simulated
 
 **Real**
+* Messages are stored in the database and visible only to the two people in the conversation; sending is rate-limited
 * Cart and wishlist sync to your account, so they follow you across devices
 * Orders are saved to your account, and prices are calculated on the server, not in the browser
 * Rental bookings are shared across all students, and the database refuses overlapping dates
@@ -139,13 +143,12 @@ The project tracks user interactions using Google Analytics 4.
 * Your theme, recently viewed items and compare list are saved in **Local Storage** on your device only
 * Payments are **simulated**. No money is processed, so do not enter real card details
 * Order status advances automatically over a few minutes to demonstrate the flow
-* Exchange and donation requests show a confirmation but are not delivered to anyone yet
 
 ---
 
 ## 🗺 Roadmap
 
-* Buyer and seller chat with notifications
+* Email notifications for new messages
 * Real payments with a server-side integration
 * Reviews tied to completed transactions, reports and admin moderation
 * AI-powered search and recommendations

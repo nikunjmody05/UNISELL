@@ -27,12 +27,16 @@ https://nikunjmody05.github.io/UNISELL/
 * Edit and unlist your own listings, enforced by row-level security
 * Seller profiles and a Your Listings page
 * Private chat between buyers and sellers, tied to the listing, with live updates and an unread badge
+* Reviews from verified buyers, shown on listings and seller profiles (no fake reviews)
+* Report listings, sellers and conversations; block people in chat
+* Admin dashboard to review reports, remove listings and suspend accounts
+* Optional AI search that turns plain words into filters (the AI never invents listings or prices)
 * Exchange and donation requests are delivered to the seller as messages
 
 **Buying**
 * Wishlist page and shopping cart with quantity controls
 * Rental booking with date picker and double-booking prevention
-* Checkout with campus pickup (free) or home delivery, plus UPI and card payment simulation
+* Checkout with campus pickup (free) or home delivery. The live demo uses simulated payments; a Razorpay integration is built and can be switched on with one setting once API keys exist
 * Order confirmation with Transaction ID
 * Orders page with a status tracker (Confirmed, Preparing, Ready or Out for delivery, Completed)
 
@@ -93,11 +97,13 @@ UNISELL/
 ├── data.js             Data layer for cart, wishlist, orders and bookings
 ├── auth.js             Supabase sign-up, login and profiles
 ├── supabase/           SQL for the database, security rules and storage
+│   ├── functions/      Edge Function for AI search
+│   └── razorpay-optional/  Dormant payment integration (needs a Razorpay account)
+├── admin.html          Moderation dashboard (admins only)
 ├── auth.js             Supabase accounts
 ├── analytics.js        Tracking scripts
 ├── og.png              Link preview image
 ├── sitemap.xml
-├── supabase/schema.sql Database tables and security rules
 ├── README.md
 └── screenshots/
 ```
@@ -128,6 +134,7 @@ The project tracks user interactions using Google Analytics 4.
 ## 🔒 What Is Real and What Is Simulated
 
 **Real**
+* A Razorpay integration is implemented but **not enabled** on the live demo: order creation and signature verification run in Supabase Edge Functions, so the secret key never reaches the browser. It has been tested against a simulated Razorpay, not yet against Razorpay's real test environment
 * Messages are stored in the database and visible only to the two people in the conversation; sending is rate-limited
 * Cart and wishlist sync to your account, so they follow you across devices
 * Orders are saved to your account, and prices are calculated on the server, not in the browser
@@ -141,7 +148,7 @@ The project tracks user interactions using Google Analytics 4.
 **Sample or simulated**
 * The 60 starter listings and their sellers are **sample data**
 * Your theme, recently viewed items and compare list are saved in **Local Storage** on your device only
-* Payments are **simulated**. No money is processed, so do not enter real card details
+* Payments are **simulated** on the live demo. No money is processed, so do not enter real card details
 * Order status advances automatically over a few minutes to demonstrate the flow
 
 ---
@@ -149,7 +156,7 @@ The project tracks user interactions using Google Analytics 4.
 ## 🗺 Roadmap
 
 * Email notifications for new messages
-* Real payments with a server-side integration
+* Enable the Razorpay integration in test mode (needs API keys), then add webhooks and refunds
 * Reviews tied to completed transactions, reports and admin moderation
 * AI-powered search and recommendations
 
@@ -221,3 +228,11 @@ https://github.com/nikunjmody05
 ## 📄 License
 
 This project was developed for educational and portfolio purposes.
+
+---
+
+## 🛡 Moderation and AI notes
+
+* Reports and blocks are enforced in the database. Admins can read a conversation only through an open report about it
+* Review eligibility is simulated: an order counts as finished 6 minutes after it is placed
+* AI search is off by default. Turn it on by deploying `supabase/functions/ai-search`, setting `ANTHROPIC_API_KEY` as a Supabase secret, and changing `AI_SEARCH` to `true` in `auth.js`. Each student has 30 AI searches a day

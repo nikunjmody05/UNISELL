@@ -3,7 +3,7 @@ const SB_URL='https://ugtktztmdmdmphfdwbur.supabase.co',SB_KEY='eyJhbGciOiJIUzI1
 /* 'simulated' = the original demo checkout. Change to 'razorpay' after the Razorpay setup is finished (test mode). */
 const PAYMENTS='simulated';
 /* AI search: set to true after deploying the ai-search function (see supabase/functions/ai-search). */
-const AI_SEARCH=false;
+const AI_SEARCH=true;
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null,HOME=location.origin+location.pathname.replace(/[^/]*$/,'');
 const AUTH={async user(){if(!sb)return null;const{data}=await sb.auth.getSession();return data.session?data.session.user:null},
  async nav(){const u=await AUTH.user();document.querySelectorAll('.l-login').forEach(a=>{a.textContent=u?'Profile':'Log in';a.href=u?'profile.html':'login.html'})}};

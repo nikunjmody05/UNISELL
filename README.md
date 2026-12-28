@@ -235,4 +235,5 @@ This project was developed for educational and portfolio purposes.
 
 * Reports and blocks are enforced in the database. Admins can read a conversation only through an open report about it
 * Review eligibility is simulated: an order counts as finished 6 minutes after it is placed
-* AI search is off by default. Turn it on by deploying `supabase/functions/ai-search`, setting `ANTHROPIC_API_KEY` as a Supabase secret, and changing `AI_SEARCH` to `true` in `auth.js`. Each student has 30 AI searches a day
+* AI search is off by default. Turn it on by deploying `supabase/functions/ai-search`, setting `GEMINI_API_KEY` (Google AI Studio free tier) or `ANTHROPIC_API_KEY` as a Supabase secret, and changing `AI_SEARCH` to `true` in `auth.js`. Each student has 30 AI searches a day
+* Privacy: only the typed search words are sent to the AI provider, never listings or account details. On Google's free tier, prompts may be used to improve Google products, so the search box warns users not to type personal information
